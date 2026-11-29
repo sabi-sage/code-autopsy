@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>L'Autopsie du Code / Code Autopsy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="flash"></div>
+
+  <button id="lang-btn" class="lang-btn" type="button" aria-label="Language">🌐 EN</button>
+
+  <div class="audio-ctrl">
+    <button id="music-btn" type="button" aria-label="Music">🎵</button>
+    <label class="vol-row" id="vol-label" title="Volume général">
+      <span>🔊</span>
+      <input id="vol" type="range" min="0" max="100" value="50" aria-label="Volume">
+    </label>
+    <label class="vol-row" id="music-vol-label" title="Volume de la mélodie">
+      <span>🎼</span>
+      <input id="music-vol" type="range" min="0" max="100" value="90" aria-label="Melody volume">
+      <b id="music-vol-v">90</b>
+    </label>
+    <button id="melody-mute" type="button" class="melody-mute">🔇 Mélodie à 0</button>
+  </div>
+
+  <header>
+    <canvas id="ecg" height="70"></canvas>
+    <h1 data-i18n="title">L'AUTOPSIE DU CODE</h1>
+    <p class="subtitle" data-i18n="subtitle">Laboratoire du Professeur Frankenstein</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-tab="lab" data-i18n="tabLab">🔬 Le Laboratoire d'Autopsie</button>
+    <button class="tab" role="tab" data-tab="games" data-i18n="tabGames">🕹️ Les Mini-Jeux du Labo</button>
+  </nav>
+
+  <main>
+    <!-- ONGLET 1 : LABORATOIRE -->
+    <section id="tab-lab" class="panel active">
+      <div class="examples">
+        <span data-i18n="examples">Exemples rapides :</span>
+        <button class="btn small" data-example="cursed" data-i18n="exCursed">🧟 Code maudit</button>
+        <button class="btn small" data-example="late" data-i18n="exLate">😅 Excuse de retard</button>
+        <button class="btn small" data-example="alien" data-i18n="exAlien">👽 Message d'un alien</button>
+        <button class="btn small alt" data-example="python" data-i18n="exPython">🐍 Python bugué</button>
+      </div>
+
+      <div class="scan-box" id="scan-box">
+        <textarea id="input" spellcheck="false" data-i18n-ph="placeholder"
+          placeholder="Collez ici du code, une excuse bidon ou n'importe quel texte..."></textarea>
+        <div class="laser"></div>
+        <div class="counter" id="counter">0%</div>
+      </div>
+
+      <label class="py-option">
+        <input type="checkbox" id="py-mode">
+        <span data-i18n="pyMode">🐍 Mode Python : trouver les erreurs de mon code</span>
+      </label>
+      <p class="py-hint" data-i18n="pyHint">Analyse locale par heuristiques : ce n'est pas un vrai interpréteur Python.</p>
+
+      <div class="actions">
+        <button id="run-btn" class="btn big" data-i18n="run">☣️ Lancer l'Autopsie</button>
+        <button id="clear-btn" class="btn danger" type="button" data-i18n="clearAll">🧹 Tout effacer</button>
+      </div>
+
+      <article id="report" class="report hidden" aria-live="polite">
+        <h2 data-i18n="reportTitle">📋 RAPPORT D'AUTOPSIE</h2>
+        <p class="signature" data-i18n="signedBy">Signé : Pr. Frankenstein</p>
+        <div id="r-verdict" class="verdict hidden" role="status"></div>
+        <div class="subject"><span data-i18n="subject">Sujet :</span> <span id="r-subject"></span></div>
+
+        <div class="gauge-label"><span data-i18n="survival">Score de Survie</span> : <b id="r-score">0%</b></div>
+        <div class="gauge"><div id="r-gauge"></div></div>
+
+        <h3 data-i18n="diagnosis">🩺 Diagnostic</h3>
+        <p id="r-diagnosis"></p>
+        <h3 data-i18n="cause">⚰️ Cause du décès</h3>
+        <p id="r-cause"></p>
+        <div id="r-errors-box" class="hidden">
+          <h3 data-i18n="errorsTitle">🐞 Erreurs Python détectées</h3>
+          <ul id="r-errors" class="errors"></ul>
+        </div>
+        <h3 data-i18n="prescriptions">💊 Prescriptions loufoques</h3>
+        <ul id="r-prescriptions"></ul>
+
+        <button id="copy-btn" class="btn" data-i18n="copy">📋 Copier le rapport</button>
+      </article>
+    </section>
+
+    <!-- ONGLET 2 : MINI-JEUX -->
+    <section id="tab-games" class="panel">
+      <div class="scoreboard">
+        <div><span data-i18n="globalScore">Score global</span><b id="global-score">0</b></div>
+        <div><span data-i18n="bestBugs">Record Bugs</span><b id="best-bugs">0</b></div>
+        <div><span data-i18n="bestQuiz">Record Savant</span><b id="best-quiz">0</b></div>
+        <div><span data-i18n="bestGhost">Record Fantômes</span><b id="best-ghost">0</b></div>
+        <div><span data-i18n="bestPet">Record Bébé</span><b id="best-pet">0</b></div>
+        <button id="reset-btn" class="btn small danger" data-i18n="reset">Réinitialiser</button>
+      </div>
+
+      <div class="games">
+        <!-- JEU 1 -->
+        <div class="game-card">
+          <h2 data-i18n="g1Title">☢️ Chasse aux Bugs Radioactifs</h2>
+          <p data-i18n="g1Desc">Clique sur les bugs avant qu'ils ne disparaissent ! 20 secondes.</p>
+          <div class="hud">
+            <span>⏱ <b id="bug-time">20</b>s</span>
+            <span>🎯 <b id="bug-score">0</b></span>
+          </div>
+          <div id="bug-grid" class="bug-grid"></div>
+          <button id="bug-start" class="btn" data-i18n="start">▶ Démarrer</button>
+          <p id="bug-result" class="result"></p>
+        </div>
+
+        <!-- JEU 2 -->
+        <div class="game-card">
+          <h2 data-i18n="g2Title">🧪 Défi du Savant Fou</h2>
+          <p data-i18n="g2Desc">Vrai terme informatique ou invention du docteur ?</p>
+          <div class="hud">
+            <span>❓ <b id="quiz-n">0</b>/10</span>
+            <span>🎯 <b id="quiz-score">0</b></span>
+          </div>
+          <div class="timer-bar"><div id="quiz-bar"></div></div>
+          <div id="quiz-term" class="quiz-term">—</div>
+          <div class="quiz-btns">
+            <button id="quiz-real" class="btn" disabled data-i18n="real">✅ Vrai terme</button>
+            <button id="quiz-fake" class="btn alt" disabled data-i18n="fake">🧬 Invention du Docteur</button>
+          </div>
+          <p id="quiz-feedback" class="feedback"></p>
+          <button id="quiz-start" class="btn" data-i18n="start">▶ Démarrer</button>
+          <p id="quiz-result" class="result"></p>
+        </div>
+
+        <!-- JEU 3 -->
+        <div class="game-card wide">
+          <h2 data-i18n="g3Title">👻 Attrape-Fantômes</h2>
+          <p data-i18n="g3Desc">Capture les fantômes avec ton rayon ! Évite les citrouilles piégées. 25 secondes.</p>
+          <div class="hud">
+            <span>⏱ <b id="ghost-time">25</b>s</span>
+            <span>🎯 <b id="ghost-score">0</b></span>
+            <span>🔥 <b id="ghost-combo">0</b></span>
+          </div>
+          <div id="ghost-arena" class="arena"></div>
+          <button id="ghost-start" class="btn" data-i18n="start">▶ Démarrer</button>
+          <p id="ghost-result" class="result"></p>
+        </div>
+
+        <!-- JEU 4 -->
+        <div class="game-card wide">
+          <h2 data-i18n="g4Title">🍼 Bébé Fantôme</h2>
+          <p data-i18n="g4Desc">Nourris et amuse ton bébé fantôme pour qu'il devienne le Roi des Fantômes. S'il a trop faim, il meurt !</p>
+          <div class="pet-wrap">
+            <div class="pet-stats">
+              <div class="pet-stage"><span data-i18n="stage">Stade</span> : <b id="pet-stage">—</b></div>
+              <label><span data-i18n="hunger">🍗 Ventre</span> <b id="pet-hunger-v">100</b></label>
+              <div class="bar"><div id="pet-hunger"></div></div>
+              <label><span data-i18n="joy">💜 Joie</span> <b id="pet-joy-v">100</b></label>
+              <div class="bar"><div id="pet-joy"></div></div>
+              <label><span data-i18n="growth">🌱 Croissance</span> <b id="pet-growth-v">0</b></label>
+              <div class="bar"><div id="pet-growth"></div></div>
+              <div class="pet-age">⏱ <b id="pet-age">0</b>s</div>
+            </div>
+            <div class="pet-room" id="pet-room">
+              <div class="pet-bubble" id="pet-bubble"></div>
+              <div class="pet" id="pet">🥚</div>
+              <div class="pet-shadow"></div>
+            </div>
+          </div>
+          <div class="pet-actions">
+            <button class="btn small" data-food="bug" disabled data-i18n="foodBug">🐛 Bug (+20)</button>
+            <button class="btn small" data-food="cookie" disabled data-i18n="foodCookie">🍪 Cookie (+12, joie)</button>
+            <button class="btn small" data-food="potion" disabled data-i18n="foodPotion">🧪 Potion (+35, risquée)</button>
+            <button class="btn small alt" id="pet-play" disabled data-i18n="play">🎾 Jouer</button>
+          </div>
+          <button id="pet-start" class="btn" data-i18n="petStart">🥚 Faire éclore</button>
+          <p id="pet-result" class="result"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer data-i18n="footer">Aucun développeur n'a été blessé durant cette autopsie.</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
