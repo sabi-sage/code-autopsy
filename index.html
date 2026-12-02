@@ -5,11 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>L'Autopsie du Code / Code Autopsy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Share+Tech+Mono&family=Caveat:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="flash"></div>
+
+  <!-- Fantômes d'ambiance (décoratifs, ne captent aucun clic) -->
+  <div class="ghost-layer" aria-hidden="true">
+    <div class="spook drift d1"><div class="spook-body"></div></div>
+    <div class="spook drift d2 purple"><div class="spook-body"></div></div>
+    <div class="spook drift d3"><div class="spook-body"></div></div>
+    <div class="spook drift d4 purple"><div class="spook-body"></div></div>
+    <div class="spook drift d5"><div class="spook-body"></div></div>
+    <div class="spook peek p-left"><div class="spook-body"></div></div>
+    <div class="spook peek p-right purple"><div class="spook-body"></div></div>
+    <div class="spook peek p-bottom"><div class="spook-body"></div></div>
+  </div>
 
   <button id="lang-btn" class="lang-btn" type="button" aria-label="Language">🌐 EN</button>
 
@@ -56,6 +68,14 @@
         <div class="counter" id="counter">0%</div>
       </div>
 
+      <!-- Le fantôme recopie le texte sur la table d'autopsie -->
+      <div class="ghost-table empty" id="ghost-table">
+        <div class="ghost-table-head" data-i18n="tableTitle">⚰️ Table d'autopsie : le fantôme recopie ce que tu écris</div>
+        <p class="ghost-table-empty" data-i18n="tableEmpty">Lance l'autopsie : si ton code est correct, le fantôme l'exécute et écrit ici sa sortie.</p>
+        <p id="ghost-status" class="ghost-status" aria-live="polite"></p>
+        <pre id="ghost-writing" class="ghost-writing"></pre>
+      </div>
+
       <label class="py-option">
         <input type="checkbox" id="py-mode">
         <span data-i18n="pyMode">🐍 Mode Python : trouver les erreurs de mon code</span>
@@ -66,6 +86,8 @@
         <button id="run-btn" class="btn big" data-i18n="run">☣️ Lancer l'Autopsie</button>
         <button id="clear-btn" class="btn danger" type="button" data-i18n="clearAll">🧹 Tout effacer</button>
       </div>
+
+
 
       <article id="report" class="report hidden" aria-live="polite">
         <h2 data-i18n="reportTitle">📋 RAPPORT D'AUTOPSIE</h2>
@@ -98,9 +120,12 @@
         <div><span data-i18n="bestBugs">Record Bugs</span><b id="best-bugs">0</b></div>
         <div><span data-i18n="bestQuiz">Record Savant</span><b id="best-quiz">0</b></div>
         <div><span data-i18n="bestGhost">Record Fantômes</span><b id="best-ghost">0</b></div>
-        <div><span data-i18n="bestPet">Record Bébé</span><b id="best-pet">0</b></div>
+        <div><span data-i18n="bestPotion">Record Potion</span><b id="best-potion">0</b></div>
+        <div><span data-i18n="bestMonster">Record Monstre</span><b id="best-monster">0</b></div>
         <button id="reset-btn" class="btn small danger" data-i18n="reset">Réinitialiser</button>
       </div>
+
+
 
       <div class="games">
         <!-- JEU 1 -->
@@ -149,41 +174,101 @@
           <p id="ghost-result" class="result"></p>
         </div>
 
-        <!-- JEU 4 -->
-        <div class="game-card wide">
-          <h2 data-i18n="g4Title">🍼 Bébé Fantôme</h2>
-          <p data-i18n="g4Desc">Nourris et amuse ton bébé fantôme pour qu'il devienne le Roi des Fantômes. S'il a trop faim, il meurt !</p>
-          <div class="pet-wrap">
-            <div class="pet-stats">
-              <div class="pet-stage"><span data-i18n="stage">Stade</span> : <b id="pet-stage">—</b></div>
-              <label><span data-i18n="hunger">🍗 Ventre</span> <b id="pet-hunger-v">100</b></label>
-              <div class="bar"><div id="pet-hunger"></div></div>
-              <label><span data-i18n="joy">💜 Joie</span> <b id="pet-joy-v">100</b></label>
-              <div class="bar"><div id="pet-joy"></div></div>
-              <label><span data-i18n="growth">🌱 Croissance</span> <b id="pet-growth-v">0</b></label>
-              <div class="bar"><div id="pet-growth"></div></div>
-              <div class="pet-age">⏱ <b id="pet-age">0</b>s</div>
-            </div>
-            <div class="pet-room" id="pet-room">
-              <div class="pet-bubble" id="pet-bubble"></div>
-              <div class="pet" id="pet">🥚</div>
-              <div class="pet-shadow"></div>
+        <!-- JEU 4 : POTION DU SAVANT FOU -->
+        <div class="game-card wide brew-card">
+          <h2 data-i18n="g4Title">🧪 La Potion du Savant Fou</h2>
+          <p data-i18n="g4Desc">Choisis 3 ingrédients : la baguette magique les remue dans le chaudron. Puis répare le code Python maudit en moins de 10 secondes, sinon la potion explose !</p>
+          <div class="hud">
+            <span>⏱ <b id="brew-time">10</b>s</span>
+            <span>🎯 <b id="brew-score">0</b></span>
+            <span>🧪 <b id="brew-count">0</b>/3</span>
+          </div>
+          <div class="brew-layout">
+            <div class="ingredients" id="ingredients"></div>
+            <div class="brew-stage" id="brew-stage">
+              <div class="magic-circle"><span>ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ</span></div>
+              <div class="wand" id="wand"><span class="wand-stick"></span><span class="wand-tip" id="wand-tip"></span></div>
+              <div class="pot" id="pot">
+                <div class="pot-liquid" id="pot-liquid"><div class="vortex"></div></div>
+                <div class="pot-rim"></div>
+              </div>
+              <div class="pot-fire" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="stage-flash"></div>
+              <div class="brew-fx" id="brew-fx"></div>
+              <div class="brew-msg" id="brew-msg"></div>
             </div>
           </div>
-          <div class="pet-actions">
-            <button class="btn small" data-food="bug" disabled data-i18n="foodBug">🐛 Bug (+20)</button>
-            <button class="btn small" data-food="cookie" disabled data-i18n="foodCookie">🍪 Cookie (+12, joie)</button>
-            <button class="btn small" data-food="potion" disabled data-i18n="foodPotion">🧪 Potion (+35, risquée)</button>
-            <button class="btn small alt" id="pet-play" disabled data-i18n="play">🎾 Jouer</button>
+          <div class="brew-challenge hidden" id="brew-challenge">
+            <p class="brew-task" id="brew-task"></p>
+            <textarea id="brew-code" spellcheck="false" rows="4" aria-label="Python"></textarea>
+            <div class="timer-bar"><div id="brew-bar"></div></div>
+            <button id="brew-check" class="btn small" type="button" data-i18n="brewCheck">✅ Valider</button>
           </div>
-          <button id="pet-start" class="btn" data-i18n="petStart">🥚 Faire éclore</button>
-          <p id="pet-result" class="result"></p>
+          <p id="brew-result" class="result"></p>
+          <button id="brew-reset" class="btn" type="button" data-i18n="brewReset">🔄 Nouvelle potion</button>
         </div>
+
+        <!-- JEU 5 : RESSUSCITE LE MONSTRE -->
+        <div class="game-card wide monster-card">
+          <h2 data-i18n="g5Title">⚡ Ressuscite le Monstre de Frankenstein</h2>
+          <p data-i18n="g5Desc">Le code du monstre a été découpé en morceaux. Clique sur les lignes dans le bon ordre pour recoudre le programme : chaque ligne réveille une partie du corps. Erreur = −3 s. 30 secondes !</p>
+          <div class="hud">
+            <span>⏱ <b id="mon-time">30</b>s</span>
+            <span>🎯 <b id="mon-score">0</b></span>
+            <span>🧩 <b id="mon-step">0</b>/<b id="mon-total">0</b></span>
+          </div>
+          <p class="mon-name" id="mon-name"></p>
+          <div class="monster-layout">
+            <div class="mon-code">
+              <div class="mon-pieces" id="mon-pieces"></div>
+              <pre class="mon-assembled" id="mon-assembled"></pre>
+            </div>
+            <div class="monster-lab" id="monster-lab">
+              <div class="lightning" id="lightning"></div>
+              <div class="monster" id="monster">
+                <div class="m-part m-head"><i class="bolt l"></i><i class="bolt r"></i><span class="eyes"></span><span class="scar"></span></div>
+                <div class="m-part m-arm l"></div>
+                <div class="m-part m-body"></div>
+                <div class="m-part m-arm r"></div>
+                <div class="m-part m-leg l"></div>
+                <div class="m-part m-leg r"></div>
+              </div>
+              <div class="table-slab"></div>
+            </div>
+          </div>
+          <p id="mon-result" class="result"></p>
+          <button id="mon-start" class="btn" type="button" data-i18n="start">▶ Démarrer</button>
+        </div>
+
+
       </div>
     </section>
   </main>
 
   <footer data-i18n="footer">Aucun développeur n'a été blessé durant cette autopsie.</footer>
+
+
+
+  <!-- Chat du Fantôme -->
+  <button id="chat-toggle" class="chat-toggle" type="button" aria-expanded="false" aria-controls="chat-panel">
+    <span class="chat-toggle-ghost">👻</span><span class="chat-dot" id="chat-dot"></span>
+  </button>
+  <section id="chat-panel" class="chat-panel hidden" aria-labelledby="chat-title">
+    <header class="chat-head">
+      <span class="chat-avatar">👻</span>
+      <div>
+        <b id="chat-title" data-i18n="chatTitle">Le Fantôme du Code</b>
+        <small data-i18n="chatSub">Hante tes bugs depuis 1970</small>
+      </div>
+      <button id="chat-close" type="button" aria-label="Close">✕</button>
+    </header>
+    <div id="chat-log" class="chat-log" role="log" aria-live="polite"></div>
+    <div class="chat-chips" id="chat-chips"></div>
+    <form id="chat-form" class="chat-form" autocomplete="off">
+      <textarea id="chat-input" rows="2" maxlength="4000" data-i18n-ph="chatPh" placeholder="Écris au fantôme ou colle ton code Python..."></textarea>
+      <button type="submit" class="btn small" data-i18n="chatSend">Envoyer</button>
+    </form>
+  </section>
 
   <script src="script.js"></script>
 </body>
